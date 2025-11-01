@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Email Verification</title>
+<style>
+body{font-family:Inter,system-ui;background:#f3f6f8;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
+.card{background:#fff;padding:40px;border-radius:12px;box-shadow:0 6px 30px rgba(17,24,39,0.06);width:360px;max-width:90%;}
+h1{text-align:center;margin:0 0 12px;}
+p.note{text-align:center;color:#666;}
+label{display:block;margin-bottom:6px;color:#333;font-size:14px;}
+input{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;margin-bottom:12px;}
+button{width:100%;padding:10px;border:none;border-radius:6px;background:#7289da;color:#fff;font-weight:600;cursor:pointer;}
+#otpArea{display:none;}
+p#msg{text-align:center;font-size:14px;}
+.error{color:#b91c1c;}
+.success{color:#15803d;}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Email Verification</h1>
+<p class="note">Only emails from the <b>@matrikiran.online</b> domain are allowed.</p>
+<label>Full Name</label>
+<input id="name" placeholder="Your full name">
+<label>Email</label>
+<input id="email" placeholder="user@matrikiran.online">
+<button id="sendBtn">Send Verification Code</button>
+<div id="otpArea">
+<label>Enter OTP</label>
+<input id="otp" placeholder="6-digit code">
+<button id="verifyBtn">Verify</button>
+</div>
+<p id="msg"></p>
+</div>
+<script>
+const msg=document.getElementById('msg');
+const otpArea=document.getElementById('otpArea');
+document.getElementById('sendBtn').onclick=async()=>{
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  msg.textContent='';
+  if(!name||!email)return msg.textContent='Enter name and email';
+  if(!email.endsWith('@matrikiran.online'))return msg.textContent='Invalid domain';
+  const res=await fetch('/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email})});
+  const data=await res.json();
+  if(data.ok){msg.textContent='OTP sent!';msg.className='success';otpArea.style.display='block';}
+  else{msg.textContent=data.error||'Error';msg.className='error';}
+};
+document.getElementById('verifyBtn').onclick=async()=>{
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const otp=document.getElementById('otp').value.trim();
+  const res=await fetch('/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp})});
+  const data=await res.json();
+  if(data.ok){msg.textContent='Verified!';msg.className='success';}else{msg.textContent=data.error||'Error';msg.className='error';}
+};
+</script>
+</body>
+</html>
